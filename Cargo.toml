@@ -1,0 +1,7 @@
+[workspace]
+members = [
+  "crates/hyperliquid-sdk",
+  "crates/hyperliquid-examples",
+  "crates/hyperliquid-demo",
+]
+resolver = "2"

@@ -1,0 +1,11 @@
+[{
+  "dexId": 0,
+  "name": "Hyperliquid",
+  "chain": "Arbitrum",
+  "isTestnet": false
+}, null, {
+  "dexId": 1,
+  "name": "Hyperliquid Testnet",
+  "chain": "Arbitrum",
+  "isTestnet": true
+}]

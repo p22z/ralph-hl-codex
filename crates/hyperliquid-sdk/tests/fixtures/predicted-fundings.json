@@ -1,0 +1,16 @@
+[
+  {
+    "dex": 0,
+    "coin": "ETH",
+    "fundingRate": "0.00008",
+    "premium": "0.00012",
+    "nextFundingTime": 1681229450000
+  },
+  {
+    "dex": 1,
+    "coin": "BTC",
+    "fundingRate": "-0.00002",
+    "premium": "-0.00003",
+    "nextFundingTime": 1681229450000
+  }
+]

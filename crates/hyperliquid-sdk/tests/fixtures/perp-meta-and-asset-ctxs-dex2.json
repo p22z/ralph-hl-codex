@@ -1,0 +1,68 @@
+[
+  {
+    "universe": [
+      {
+        "name": "ETH",
+        "szDecimals": 4,
+        "maxLeverage": 25,
+        "onlyIsolated": true
+      },
+      {
+        "name": "SOL",
+        "szDecimals": 1,
+        "maxLeverage": 10,
+        "onlyIsolated": null
+      }
+    ],
+    "marginTables": [
+      [
+        {
+          "maxLeverage": 25,
+          "initialMargin": "0.04",
+          "maintenanceMargin": "0.02",
+          "maxNotionalValue": "500000"
+        }
+      ],
+      [
+        {
+          "maxLeverage": 10,
+          "initialMargin": "0.1",
+          "maintenanceMargin": "0.05",
+          "maxNotionalValue": "250000"
+        }
+      ]
+    ]
+  },
+  [
+    {
+      "coin": "ETH",
+      "markPx": "2400",
+      "midPx": "2398",
+      "oraclePx": "2399",
+      "prevDayPx": "2350",
+      "dayNtlVlm": "6200000",
+      "openInterest": "12000",
+      "funding": {
+        "fundingRate": "-0.0002",
+        "nextFundingTime": 1700003600
+      },
+      "impactPxs": ["2390", "2410"],
+      "premium": "-0.0006"
+    },
+    {
+      "coin": "SOL",
+      "markPx": "110",
+      "midPx": "109.8",
+      "oraclePx": "109.9",
+      "prevDayPx": "108",
+      "dayNtlVlm": "900000",
+      "openInterest": "8000",
+      "funding": {
+        "fundingRate": "0.00005",
+        "nextFundingTime": 1700003600
+      },
+      "impactPxs": ["109.5", "110.5"],
+      "premium": "0.0002"
+    }
+  ]
+]

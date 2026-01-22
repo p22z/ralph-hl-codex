@@ -1,0 +1,23 @@
+{
+  "tokenId": 12,
+  "name": "HYPE",
+  "szDecimals": 2,
+  "weiDecimals": 8,
+  "maxSupply": "1000000",
+  "totalSupply": "750000",
+  "circulatingSupply": "650000",
+  "markPx": "1.23",
+  "midPx": "1.22",
+  "prevDayPx": "1.10",
+  "genesis": {
+    "hyperliquidityGenesisBalance": "100000",
+    "totalGenesisBalanceWei": "500000000000000000000000",
+    "userGenesisBalances": [
+      ["0xabc", "2000"],
+      ["0xdef", "1500"]
+    ],
+    "existingTokenGenesisBalances": [
+      [3, "2500"]
+    ]
+  }
+}

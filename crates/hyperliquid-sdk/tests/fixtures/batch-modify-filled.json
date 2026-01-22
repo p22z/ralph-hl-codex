@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "response": {
+    "type": "batchModify",
+    "data": {
+      "statuses": [
+        {
+          "filled": {
+            "oid": 987,
+            "totalSz": "0.5",
+            "avgPx": "1900.0"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "universe": [
+      {
+        "name": "BTC",
+        "szDecimals": 3,
+        "maxLeverage": 20,
+        "onlyIsolated": false
+      }
+    ],
+    "marginTables": [
+      [
+        {
+          "maxLeverage": 20,
+          "initialMargin": "0.05",
+          "maintenanceMargin": "0.025",
+          "maxNotionalValue": "1000000"
+        }
+      ]
+    ]
+  },
+  [
+    {
+      "coin": "BTC",
+      "markPx": "43000",
+      "midPx": "42980",
+      "oraclePx": "42990",
+      "prevDayPx": "42000",
+      "dayNtlVlm": "12000000",
+      "openInterest": "5000",
+      "funding": {
+        "fundingRate": "0.0001",
+        "nextFundingTime": 1700000000
+      },
+      "impactPxs": ["42900", "43100"],
+      "premium": "0.0004"
+    }
+  ]
+]

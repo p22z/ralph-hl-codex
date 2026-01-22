@@ -1,0 +1,16 @@
+{
+  "balances": [
+    {
+      "coin": "USDC",
+      "total": "1250.50",
+      "hold": "0.00",
+      "entryNtl": "1250.50"
+    },
+    {
+      "coin": "PURR",
+      "total": "1000",
+      "hold": "12.5",
+      "entryNtl": "950.25"
+    }
+  ]
+}

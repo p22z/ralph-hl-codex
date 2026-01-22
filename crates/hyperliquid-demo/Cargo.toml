@@ -1,0 +1,15 @@
+[package]
+name = "hyperliquid-demo"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hyperliquid-sdk = { path = "../hyperliquid-sdk" }
+axum = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+tokio-stream = "0.1"
+tower-http = { version = "0.5", features = ["fs"] }
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls"] }

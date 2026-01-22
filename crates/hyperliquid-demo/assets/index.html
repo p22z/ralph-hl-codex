@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hyperliquid SDK Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="title-block">
+          <p class="eyebrow">Hyperliquid Demo Console</p>
+          <h1>Live and Mock SDK Explorer</h1>
+          <p class="subtitle">
+            Run curated API calls, compare live versus mock outputs, and watch market stream data
+            flow in real time.
+          </p>
+        </div>
+        <div class="mode-toggle">
+          <span class="toggle-label">Data Mode</span>
+          <div class="toggle-buttons">
+            <button class="mode-button" data-mode="mock">Mock</button>
+            <button class="mode-button" data-mode="live">Live</button>
+          </div>
+          <p class="toggle-hint">Mock uses fixtures. Live calls the Hyperliquid API.</p>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel" id="api-panel">
+          <div class="panel-head">
+            <div>
+              <h2>API Calls</h2>
+              <p>Re-run each endpoint to capture the latest JSON response.</p>
+            </div>
+            <button class="ghost-button" id="run-all">Run All</button>
+          </div>
+          <div class="api-grid" id="api-grid"></div>
+        </section>
+
+        <section class="panel stream-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Market Stream</h2>
+              <p>Streaming trades feed (BTC) with auto-scroll and quick controls.</p>
+            </div>
+            <div class="stream-actions">
+              <button class="ghost-button" id="stream-connect">Connect</button>
+              <button class="ghost-button" id="stream-clear">Clear</button>
+            </div>
+          </div>
+          <div class="stream-meta">
+            <span id="stream-status" class="status-pill">Disconnected</span>
+            <label class="auto-scroll">
+              <input type="checkbox" id="stream-autoscroll" checked /> Auto-scroll
+            </label>
+          </div>
+          <div class="stream-log" id="stream-log"></div>
+        </section>
+      </main>
+    </div>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

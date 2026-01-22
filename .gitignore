@@ -1,0 +1,34 @@
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Rust / Cargo
+/target
+**/target
+**/*.rs.bk
+
+# Node / JS tooling
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Build outputs / coverage
+/dist
+/build
+/coverage
+/.nyc_output
+
+# Temp files
+/tmp

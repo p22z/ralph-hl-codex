@@ -1,0 +1,15 @@
+[package]
+name = "hyperliquid-examples"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hyperliquid-sdk = { path = "../hyperliquid-sdk" }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[dev-dependencies]
+futures-util = "0.3"
+mockito = "1"
+tokio-tungstenite = { version = "0.21", features = ["rustls-tls-native-roots"] }

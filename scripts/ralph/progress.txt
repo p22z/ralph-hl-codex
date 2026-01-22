@@ -1,0 +1,372 @@
+# Ralph Progress Log
+Started: 2024-01-15
+
+## Codebase Patterns
+- Demo web console serves static assets via axum ServeDir and streams market data via SSE.
+- Websocket resiliency keeps a subscription list, resubscribes on reconnect, and sends periodic ping heartbeats with exponential backoff.
+- Account websocket auth uses a method=auth message with user/signature/timestamp, while orderUpdates subscriptions omit user and other account channels include it.
+- Market websocket subscriptions send method + subscription payloads with channel type and optional coin, while messages decode from channel/data fields.
+- AllPerpMetas info returns an array of per-dex perp meta payloads matching meta response shapes.
+- PerpDexLimits returns per-dex oiCaps arrays; perpDexStatus includes netDeposits and isActive flags.
+- ActiveAssetData info requests include user + coin and return leverage, maxTradeSzs, and availableToTrade fields.
+- Perp userFunding and userNonFundingLedgerUpdates requests include user + startTime and optional endTime; responses are ledger updates with delta/time/hash fields.
+- Perp clearinghouse info requests include user and optional dex; responses include margin summaries, withdrawable, and asset positions with oneWay/cross types.
+- PerpDexs info responses are arrays that may include null slots, so model with Option entries.
+- Perp meta info responses include universe entries with leverage plus marginTables for tiered limits.
+- Perp metaAndAssetCtxs responses pair perp meta with asset contexts including funding, impact prices, and premium data.
+- Perp fundingHistory requests include coin and start/end time; predictedFundings returns per-dex funding entries with rates and nextFundingTime.
+- PerpsAtOpenInterestCap info requests accept an optional dex and return a string array of capped perps.
+- Perp deploy auction status info includes gas auction fields with nullable currentGas values.
+- Spot deploy info returns gas auction status with nullable current/end gas values.
+- Spot clearinghouse info requests include user in the POST /info payload.
+- Info endpoints call POST /info with a type field and return direct payloads.
+- SpotMetaAndAssetCtxs returns a two-element array pairing spot metadata with asset context rows.
+- Exchange requests include vaultAddress when ExchangeClient is configured with with_vault_address.
+- Order actions serialize builder fees under builder with short keys b/f.
+- SendAsset transfers use HyperliquidTransaction:SendAsset typed data and require collateral token (USDC) when touching perp dexs.
+- USD class transfer actions include toPerp + subaccount in the action payload and use standard exchange signing.
+- Withdraw3 actions mirror usdSend fields (hyperliquidChain, destination, amount, time) and use HyperliquidTransaction:Withdraw3 typed data signed with signatureChainId.
+- Spot transfers format tokens as name:id strings and sign with HyperliquidTransaction:SpotSend typed data.
+- User-signed transfers use HyperliquidSignTransaction domain with verifyingContract set to 0x0000000000000000000000000000000000000000.
+- Isolated margin updates use ntli integers with 1e6 precision; topUpIsolatedOnlyMargin uses leverage string targets.
+- Modify actions serialize oid/cloid selectors with batchModify using a modifies array.
+- Exchange signatures hash the action JSON string plus nonce and subaccount address in EIP-712.
+- Schedule cancel requires time at least 5 seconds in the future.
+- Tests: use mockito Server::new_async with fixtures under tests/fixtures via CARGO_MANIFEST_DIR
+- Signing: use ethers-core TypedData with LocalWallet for EIP-712 signatures
+- HTTP client: use RetryPolicy for backoff and idempotent POST retries
+- Workspace tooling: root Makefile and scripts/ci.sh
+- Migrations: IF NOT EXISTS
+- Types: Export from actions.ts
+- Docs: Group API coverage by exchange/spot/perp/websocket
+- Models: Use serde-transparent newtypes for shared identifiers
+- Responses: ApiResponse is status-tagged with response/data aliases
+- Orders: payloads use short keys (a,b,p,s,r,t,c) with limit/trigger under t
+- Cancels: payloads use short keys a/o/c for asset, oid, cloid
+- Leverage updates: use isCross with bounded leverage values
+- Token details info requests include tokenId in the POST /info payload.
+
+## Key Files
+- db/schema.ts
+- app/auth/actions.ts
+---
+
+## 2026-01-22 - US-201
+- Documented Hyperliquid API surfaces, signing requirements, and SDK deliverables.
+- Files changed: `docs/hyperliquid-api-plan.md`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Exchange actions and info endpoints share nonce/signature/vault/subaccount fields.
+  - Gotchas encountered: None noted in this documentation pass.
+---
+
+## 2026-01-22 - US-202
+- Scaffolded Rust workspace with core SDK crate plus example/demo binaries.
+- Files changed: `Cargo.toml`, `Makefile`, `docs/workspace.md`, `scripts/ci.sh`, `crates/hyperliquid-sdk/Cargo.toml`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-examples/Cargo.toml`, `crates/hyperliquid-examples/src/main.rs`, `crates/hyperliquid-demo/Cargo.toml`, `crates/hyperliquid-demo/src/main.rs`.
+- **Learnings:**
+  - Patterns discovered: Root workspace tools live in `Makefile` and `scripts/ci.sh`.
+  - Gotchas encountered: None noted while scaffolding crates.
+---
+
+## 2026-01-22 - US-203
+- Implemented reqwest-based HTTP client with config, retry policy, and idempotent POST handling plus tests.
+- Files changed: `crates/hyperliquid-sdk/Cargo.toml`, `crates/hyperliquid-sdk/src/client.rs`, `crates/hyperliquid-sdk/src/error.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: RetryPolicy handles backoff decisions while client enforces idempotent POST retries.
+  - Gotchas encountered: Example/demo crates referenced `healthcheck`, so keep it exported for now.
+---
+
+## 2026-01-22 - US-204
+- Implemented EIP-712 signing helpers plus nonce/timestamp utilities and tests.
+- Files changed: `crates/hyperliquid-sdk/Cargo.toml`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/src/signing.rs`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: TypedData signing uses ethers-core's EIP712 domain/types with LocalWallet.
+  - Gotchas encountered: Signature hex strings from ethers-rs omit the 0x prefix by default.
+---
+
+## 2026-01-22 - US-205
+- Implemented shared model newtypes plus ApiResponse status error mapping with tests.
+- Files changed: `crates/hyperliquid-sdk/src/error.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/src/models.rs`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Shared IDs are modeled as serde-transparent newtypes with simple From conversions.
+  - Gotchas encountered: ApiResponse accepts both response and data keys for ok payloads.
+---
+
+## 2026-01-22 - US-206
+- Added mock server helper with fixture loader plus sample JSON fixture and harness test.
+- Files changed: `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/src/test_utils.rs`, `crates/hyperliquid-sdk/tests/fixtures/sample-response.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Mockito fixtures are loaded from `tests/fixtures` via `CARGO_MANIFEST_DIR`.
+  - Gotchas encountered: None noted while adding the mock server harness.
+---
+
+## 2026-01-22 - US-207
+- Implemented order request models for limit/trigger types, grouping, and builder fee support.
+- Files changed: `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/src/orders.rs`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Order actions serialize short keys with limit/trigger data nested under `t`.
+  - Gotchas encountered: None noted while modeling the payload.
+---
+
+## 2026-01-22 - US-208
+- Implemented signed place-order exchange client with response models and fixtures covering resting/filled/error statuses.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/order-resting.json`, `crates/hyperliquid-sdk/tests/fixtures/order-filled.json`, `crates/hyperliquid-sdk/tests/fixtures/order-error.json`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Exchange signatures hash the action JSON string plus nonce and subaccount address in EIP-712.
+  - Gotchas encountered: None noted while wiring request signing and mock responses.
+---
+
+## 2026-01-22 - US-209
+- Implemented cancel and cancel-by-cloid exchange actions with response parsing and fixtures.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/cancel-success.json`, `crates/hyperliquid-sdk/tests/fixtures/cancel-error.json`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Cancel actions serialize asset + oid/cloid using short keys `a`, `o`, `c`.
+  - Gotchas encountered: None noted while modeling cancel responses.
+---
+
+## 2026-01-22 - US-210
+- Implemented schedule cancel action with validation for minimum lead time and default response handling.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/schedule-cancel-set.json`, `crates/hyperliquid-sdk/tests/fixtures/schedule-cancel-clear.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Schedule cancel requires the time to be at least 5 seconds after the current timestamp.
+  - Gotchas encountered: The schedule cancel response uses the default exchange response shape.
+---
+
+## 2026-01-22 - US-211
+- Implemented modify and batchModify exchange actions with serialization and response handling plus tests.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/modify-resting.json`, `crates/hyperliquid-sdk/tests/fixtures/batch-modify-filled.json`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Modify actions serialize oid/cloid selectors with batchModify using a modifies array.
+  - Gotchas encountered: None noted while wiring modify actions and fixtures.
+---
+
+## 2026-01-22 - US-212
+- Implemented updateLeverage action with bounded leverage validation plus serialization and response tests.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/update-leverage.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Update leverage payloads include isCross with bounded leverage values.
+  - Gotchas encountered: None noted while wiring update leverage defaults.
+---
+
+## 2026-01-22 - US-213
+- Implemented updateIsolatedMargin and topUpIsolatedOnlyMargin exchange actions with precision validation and tests.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/update-isolated-margin.json`, `crates/hyperliquid-sdk/tests/fixtures/top-up-isolated-only-margin.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Isolated margin updates use ntli integers with 1e6 precision; leverage targeting uses a string value.
+  - Gotchas encountered: None noted while validating ntli precision.
+---
+
+## 2026-01-22 - US-214
+- Implemented usdSend exchange action with user-signed typed data, payload validation coverage, and response parsing tests.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/usd-send.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: User-signed transfer actions use the HyperliquidSignTransaction domain with a zero verifying contract.
+  - Gotchas encountered: Signature chain ids are provided as hex strings and must be parsed before building typed data.
+---
+
+## 2026-01-22 - US-215
+- Implemented spotSend exchange action with token formatting, typed data signing, and mock response coverage.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/spot-send.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Spot transfers format tokens as name:id strings and sign with HyperliquidTransaction:SpotSend typed data.
+  - Gotchas encountered: None noted while adding spotSend.
+---
+
+## 2026-01-22 - US-216
+- Implemented withdraw3 exchange action with typed data signing, request tests, and fixture coverage.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/withdraw3.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Withdraw3 actions mirror usdSend fields and sign with HyperliquidTransaction:Withdraw3 typed data using signatureChainId for chainId.
+  - Gotchas encountered: None noted while wiring withdraw3.
+---
+
+## 2026-01-22 - US-217
+- Implemented usdClassTransfer exchange action with toPerp/subaccount payload fields plus tests for both transfer directions.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/usd-class-transfer.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: USD class transfers include toPerp + subaccount in the action payload while using standard exchange signing.
+  - Gotchas encountered: None noted while adding usdClassTransfer.
+---
+
+## 2026-01-22 - US-218
+- Implemented sendAsset action with typed data signing, collateral validation, and mock response coverage.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/send-asset.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: SendAsset transfers use HyperliquidTransaction:SendAsset typed data with nonce and require USDC collateral when touching perp dexs.
+  - Gotchas encountered: None noted while adding sendAsset.
+---
+
+## 2026-01-22 - US-219
+- Implemented vaultAddress request coverage for exchange actions and validated builder fee requests.
+- Files changed: `crates/hyperliquid-sdk/src/exchange.rs`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Exchange requests include vaultAddress when ExchangeClient is configured with with_vault_address.
+  - Gotchas encountered: None noted while adding vault address coverage.
+---
+
+## 2026-01-22 - US-220
+- Implemented spotMeta info client request with response models and fixture-backed tests.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/spot-meta.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Spot info requests use POST /info with a type field and return direct payloads.
+  - Gotchas encountered: None noted while modeling spotMeta responses.
+---
+
+## 2026-01-22 - US-221
+- Implemented spotMetaAndAssetCtxs info request/response models with fixture-backed tests.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/spot-meta-and-asset-ctxs.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: SpotMetaAndAssetCtxs responses are two-element arrays with metadata plus asset contexts including mark/mid/prevDay price fields.
+  - Gotchas encountered: None noted while modeling spotMetaAndAssetCtxs.
+---
+
+## 2026-01-22 - US-222
+- Added spotClearinghouseState info request, response models, and fixture-backed deserialization test.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/spot-clearinghouse-state.json`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: Spot clearinghouse info requests include a user field in the POST /info payload.
+  - Gotchas encountered: None noted while modeling spot clearinghouse balances.
+---
+
+## 2026-01-22 - US-223
+- Implemented spot deploy state and spot pair deploy auction status info requests with response models and fixtures.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/spot-deploy-state.json`, `crates/hyperliquid-sdk/tests/fixtures/spot-pair-deploy-auction-status.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: Spot deploy state responses include a gasAuction object with nullable currentGas/endGas.
+  - Gotchas encountered: None noted while adding spot deploy models.
+---
+
+## 2026-01-22 - US-224
+- Implemented tokenDetails info request with supply/price/genesis models and fixture-backed test.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/spot-token-details.json`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: tokenDetails responses pair supply/price fields with genesis balances.
+  - Gotchas encountered: None noted while modeling tokenDetails.
+---
+
+## 2026-01-22 - US-225
+- Implemented perpDexs info request with response models and fixture-backed test.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perp-dexs.json`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: PerpDexs info responses may include null slots, so model as `Option` entries.
+  - Gotchas encountered: None noted while adding perpDexs.
+---
+
+## 2026-01-22 - US-226
+- Implemented perp meta info request with response models for universe and margin tiers plus fixture-backed tests.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perp-meta.json`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: Perp meta responses pair universe entries with marginTables arrays defining tiered leverage limits.
+  - Gotchas encountered: None noted while modeling perp meta tiers.
+---
+
+## 2026-01-22 - US-227
+- Implemented perp metaAndAssetCtxs info request plus asset context models with funding, impact price, and premium fields.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perp-meta-and-asset-ctxs.json`, `crates/hyperliquid-sdk/tests/fixtures/perp-meta-and-asset-ctxs-dex2.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: Perp metaAndAssetCtxs responses are two-element arrays pairing meta and asset contexts with funding, impact prices, and premium fields.
+  - Gotchas encountered: None noted while modeling metaAndAssetCtxs fixtures.
+---
+
+## 2026-01-22 - US-228
+- Implemented perp clearinghouseState info request, response models, and fixture-backed deserialization test.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perp-clearinghouse-state.json`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: Perp clearinghouse info requests include user + optional dex and return margin summaries, withdrawable, and asset positions with oneWay/cross types.
+  - Gotchas encountered: None noted while modeling perp clearinghouse state data.
+---
+
+## 2026-01-22 - US-229
+- Implemented userFunding and userNonFundingLedgerUpdates info requests with ledger delta models and fixture-backed tests.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/user-funding.json`, `crates/hyperliquid-sdk/tests/fixtures/user-non-funding-ledger-updates.json`, `AGENTS.md`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Perp userFunding and userNonFundingLedgerUpdates requests include user + startTime and optional endTime with ledger update entries.
+  - Gotchas encountered: None noted while modeling ledger update deltas.
+---
+
+## 2026-01-22 - US-230
+- Implemented fundingHistory and predictedFundings info requests with response models and fixture-backed tests.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/funding-history.json`, `crates/hyperliquid-sdk/tests/fixtures/predicted-fundings.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: fundingHistory uses coin + start/end time, and predictedFundings returns per-dex funding entries with rates and nextFundingTime.
+  - Gotchas encountered: None noted while adding the funding info fixtures.
+---
+
+## 2026-01-22 - US-231
+- Implemented perpsAtOpenInterestCap info request with optional dex support, response alias, and fixture-backed test.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perps-at-open-interest-cap.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: PerpsAtOpenInterestCap info requests accept an optional dex and return a string array of capped perps.
+  - Gotchas encountered: None noted while modeling open interest cap responses.
+---
+
+## 2026-01-22 - US-232
+- Implemented perpDeployAuctionStatus info request/response models with fixture-backed test coverage.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perp-deploy-auction-status.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Perp deploy auction status info includes gas auction fields with nullable currentGas values.
+  - Gotchas encountered: None noted while adding perp deploy auction status.
+---
+
+## 2026-01-22 - US-233
+- Implemented activeAssetData info request with response model and fixture-backed test coverage.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/active-asset-data.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: ActiveAssetData info requests include user + coin and return leverage, maxTradeSzs, and availableToTrade fields.
+  - Gotchas encountered: None noted while adding activeAssetData.
+---
+
+## 2026-01-22 - US-234
+- Implemented perpDexLimits and perpDexStatus info requests with response models and fixtures.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/perp-dex-limits.json`, `crates/hyperliquid-sdk/tests/fixtures/perp-dex-status.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: perpDexLimits returns per-dex oi caps, while perpDexStatus includes netDeposits and isActive flags.
+  - Gotchas encountered: None noted while modeling perp dex limits/status.
+---
+
+## 2026-01-22 - US-235
+- Implemented allPerpMetas info request with response model and fixture-backed test.
+- Files changed: `crates/hyperliquid-sdk/src/info.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/tests/fixtures/all-perp-metas.json`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: allPerpMetas returns an array of per-dex perp meta payloads matching meta response shapes.
+  - Gotchas encountered: None noted while modeling the allPerpMetas payload.
+---
+
+## 2026-01-22 - US-236
+- Implemented websocket market stream client with subscribe/unsubscribe helpers, message decoding, and mock server tests.
+- Files changed: `crates/hyperliquid-sdk/Cargo.toml`, `crates/hyperliquid-sdk/src/lib.rs`, `crates/hyperliquid-sdk/src/websocket.rs`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Market websocket subscriptions send method + subscription payloads with channel type and optional coin, while messages decode from channel/data fields.
+  - Gotchas encountered: Ping frames should be answered with pong to keep market streams alive.
+---
+
+## 2026-01-22 - US-237
+- Implemented account websocket client with auth, order update subscriptions, and message decoding with mock tests.
+- Files changed: `crates/hyperliquid-sdk/src/websocket.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Account websocket auth uses method auth with user/signature/timestamp; orderUpdates subscriptions omit user while other account channels include it.
+  - Gotchas encountered: None noted while wiring account websocket auth and subscriptions.
+---
+
+## 2026-01-22 - US-238
+- Added resilient websocket connections with heartbeat pings, exponential backoff reconnects, and automatic resubscription/auth replay plus reconnection tests.
+- Files changed: `crates/hyperliquid-sdk/src/websocket.rs`, `crates/hyperliquid-sdk/src/lib.rs`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Resilient websocket connections keep subscription lists, resend auth on reconnect, and send heartbeat pings while applying exponential backoff.
+  - Gotchas encountered: None noted while exercising reconnect flows in tests.
+---
+
+## 2026-01-22 - US-239
+- Added REST and websocket example flows with mock-backed smoke tests plus documented usage commands.
+- Files changed: `crates/hyperliquid-examples/Cargo.toml`, `crates/hyperliquid-examples/src/main.rs`, `docs/workspace.md`, `AGENTS.md`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`.
+- **Learnings:**
+  - Patterns discovered: Example binaries honor HYPERLIQUID_HTTP_URL/HYPERLIQUID_WS_URL overrides and use a bounded websocket receive timeout.
+  - Gotchas encountered: None noted while wiring example smoke tests.
+---
+
+## 2026-01-22 - US-240
+- Built the demo web console with a white-theme layout, API cards with rerun controls, and live/mock mode toggle backed by SDK info calls.
+- Files changed: `crates/hyperliquid-demo/Cargo.toml`, `crates/hyperliquid-demo/src/main.rs`, `crates/hyperliquid-demo/assets/index.html`, `crates/hyperliquid-demo/assets/app.css`, `crates/hyperliquid-demo/assets/app.js`, `scripts/ralph/prd.json`, `scripts/ralph/progress.txt`, `AGENTS.md`.
+- **Learnings:**
+  - Patterns discovered: Demo web console serves static assets via axum and streams market data to the browser using SSE while switching mock vs live data sources.
+  - Gotchas encountered: None noted while wiring the demo server and frontend.
+---

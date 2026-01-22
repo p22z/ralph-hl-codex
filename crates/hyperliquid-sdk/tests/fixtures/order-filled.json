@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "response": {
+    "type": "order",
+    "data": {
+      "statuses": [
+        {
+          "filled": {
+            "oid": 456,
+            "totalSz": "0.1",
+            "avgPx": "1890.1"
+          }
+        }
+      ]
+    }
+  }
+}

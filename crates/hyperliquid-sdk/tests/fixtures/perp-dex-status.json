@@ -1,0 +1,12 @@
+[
+  {
+    "dexId": 1,
+    "netDeposits": "152500.75",
+    "isActive": true
+  },
+  {
+    "dexId": 2,
+    "netDeposits": "0",
+    "isActive": false
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "response": {
+    "type": "cancelByCloid",
+    "data": {
+      "statuses": [
+        {
+          "error": "unknown cloid"
+        }
+      ]
+    }
+  }
+}

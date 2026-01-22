@@ -1,0 +1,9 @@
+{
+  "leverage": "7.5",
+  "maxTradeSzs": [
+    "100",
+    "250",
+    "500"
+  ],
+  "availableToTrade": "1200.5"
+}

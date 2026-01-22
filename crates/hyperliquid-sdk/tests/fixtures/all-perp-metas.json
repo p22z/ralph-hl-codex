@@ -1,0 +1,56 @@
+[
+  {
+    "universe": [
+      {
+        "name": "BTC",
+        "szDecimals": 5,
+        "maxLeverage": 50,
+        "onlyIsolated": false
+      }
+    ],
+    "marginTables": [
+      [
+        {
+          "maxLeverage": 50,
+          "initialMargin": "0.02",
+          "maintenanceMargin": "0.01",
+          "maxNotionalValue": "1000000"
+        }
+      ]
+    ]
+  },
+  {
+    "universe": [
+      {
+        "name": "ETH",
+        "szDecimals": 4,
+        "maxLeverage": 25,
+        "onlyIsolated": true
+      },
+      {
+        "name": "SOL",
+        "szDecimals": 3,
+        "maxLeverage": 10,
+        "onlyIsolated": false
+      }
+    ],
+    "marginTables": [
+      [
+        {
+          "maxLeverage": 25,
+          "initialMargin": "0.04",
+          "maintenanceMargin": "0.02",
+          "maxNotionalValue": "750000"
+        }
+      ],
+      [
+        {
+          "maxLeverage": 10,
+          "initialMargin": "0.1",
+          "maintenanceMargin": "0.05",
+          "maxNotionalValue": "250000"
+        }
+      ]
+    ]
+  }
+]

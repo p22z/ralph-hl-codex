@@ -1,0 +1,50 @@
+[
+  {
+    "tokens": [
+      {
+        "name": "USDC",
+        "tokenId": 0,
+        "szDecimals": 6,
+        "weiDecimals": 6,
+        "isCanonical": true
+      },
+      {
+        "name": "HYPE",
+        "tokenId": 1,
+        "szDecimals": 2,
+        "weiDecimals": 18,
+        "isCanonical": false
+      }
+    ],
+    "universe": [
+      {
+        "name": "USDC/HYPE",
+        "tokens": [0, 1],
+        "index": 0,
+        "isCanonical": true
+      }
+    ]
+  },
+  [
+    {
+      "coin": "USDC",
+      "markPx": "1.0001",
+      "midPx": "1.0000",
+      "prevDayPx": "0.9995",
+      "circulatingSupply": "1000000000",
+      "totalSupply": "1000000000",
+      "totalHoldings": "500000000",
+      "dayNtlVlm": "1234567.89"
+    },
+    {
+      "coin": "HYPE",
+      "markPx": "4.25",
+      "midPx": "4.20",
+      "prevDayPx": "4.10",
+      "circulatingSupply": "50000000",
+      "totalSupply": "100000000",
+      "totalHoldings": "25000000",
+      "dayNtlVlm": "98765.43"
+    }
+  ]
+]

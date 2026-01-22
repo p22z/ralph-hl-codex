@@ -1,0 +1,49 @@
+{
+  "assetPositions": [
+    {
+      "type": "oneWay",
+      "position": {
+        "coin": "BTC",
+        "szi": "0.1",
+        "entryPx": "62000",
+        "markPx": "62100",
+        "positionValue": "6210",
+        "unrealizedPnl": "10",
+        "returnOnEquity": "0.02",
+        "liquidationPx": "55000",
+        "marginUsed": "600",
+        "maxLeverage": "50",
+        "leverage": "10"
+      }
+    },
+    {
+      "type": "cross",
+      "position": {
+        "coin": "ETH",
+        "szi": "-2",
+        "entryPx": "3500",
+        "markPx": "3450",
+        "positionValue": "-6900",
+        "unrealizedPnl": "-100",
+        "returnOnEquity": "-0.01",
+        "liquidationPx": "4200",
+        "marginUsed": "500",
+        "maxLeverage": "20",
+        "leverage": "5"
+      }
+    }
+  ],
+  "marginSummary": {
+    "accountValue": "10000",
+    "totalMarginUsed": "1100",
+    "totalNtlPos": "13110",
+    "totalRawUsd": "9900"
+  },
+  "crossMarginSummary": {
+    "accountValue": "9000",
+    "totalMarginUsed": "500",
+    "totalNtlPos": "6900",
+    "totalRawUsd": "8800"
+  },
+  "withdrawable": "8500"
+}

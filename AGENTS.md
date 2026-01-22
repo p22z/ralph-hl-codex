@@ -1,0 +1,45 @@
+# Agent Learnings
+
+## Hyperliquid SDK
+- Exchange actions and info endpoints share a small set of common fields (nonce, signature, vaultAddress, subaccount).
+- Plan coverage by grouping into exchange actions, spot info, perp info, and websocket streams.
+- Workspace tooling lives at the root (Makefile, scripts/ci.sh) with crates under `crates/`.
+- HTTP client uses reqwest config + RetryPolicy with idempotent POST gating.
+- Signing utilities rely on ethers-core TypedData with LocalWallet signing.
+- Common models use serde-transparent newtypes and ApiResponse tagged status mapping.
+- Test harness uses mockito Server::new_async with fixtures in `tests/fixtures`.
+- Order payloads use short keys (a,b,p,s,r,t,c) with limit/trigger types nested under t.
+- Cancel payloads use short keys a/o/c for asset, oid, and cloid.
+- Exchange signatures hash the action JSON string plus nonce and subaccount address in EIP-712.
+- Schedule cancel time must be at least 5 seconds in the future.
+- Modify actions include oid/cloid selectors with batchModify using a modifies array of orders.
+- Update leverage payloads include isCross flag and bounded leverage values.
+- Isolated margin updates use ntli integers with 1e6 precision; topUpIsolatedOnlyMargin targets leverage via string.
+- User-signed transfers use HyperliquidSignTransaction typed data with a zero verifying contract.
+- Spot transfers format tokens as name:id strings and sign with HyperliquidTransaction:SpotSend typed data.
+- Withdraw3 actions mirror usdSend fields (hyperliquidChain, destination, amount, time) and use HyperliquidTransaction:Withdraw3 typed data signed with signatureChainId.
+- USD class transfer actions include toPerp and subaccount fields in the action payload and use standard exchange signing.
+- SendAsset uses HyperliquidTransaction:SendAsset typed data with nonce and requires collateral token (USDC) when moving to or from perp.
+- Exchange requests can include vaultAddress when configured on the ExchangeClient.
+- Builder fees serialize under order actions using short keys b and f.
+- Info spotMeta requests use POST /info with type=spotMeta and return tokens/universe arrays.
+- SpotMetaAndAssetCtxs responses are two-element arrays pairing spot metadata with asset context rows including mark/mid/prevDay prices.
+- SpotClearinghouseState requests include a user field alongside the type payload.
+- Spot deploy state info includes gasAuction fields with nullable currentGas/endGas values.
+- Token details info requests include tokenId and return supply/price/genesis fields.
+- PerpDexs info responses are arrays that may include null slots, so model with Option entries.
+- Perp meta info responses include universe entries with leverage plus marginTables for tiered limits.
+- Perp metaAndAssetCtxs responses are two-element arrays pairing perp meta with asset contexts including funding, impact prices, and premium data.
+- Perp clearinghouse state requests include user/dex and return margin summaries, withdrawable, and asset positions with oneWay/cross types.
+- Perp userFunding and userNonFundingLedgerUpdates requests include user, startTime, optional endTime; responses are ledger updates with delta/time/hash fields.
+- Perp fundingHistory requests include coin + startTime/endTime, and predictedFundings returns per-dex funding entries with rates and nextFundingTime.
+- PerpsAtOpenInterestCap info requests accept an optional dex and return a string array of capped perps.
+- Perp deploy auction status info includes gas auction fields with nullable currentGas values.
+- ActiveAssetData info requests include user + coin and return leverage, maxTradeSzs, and availableToTrade fields.
+- PerpDexLimits info returns per-dex oiCaps arrays and perpDexStatus returns netDeposits with isActive flags.
+- AllPerpMetas info returns an array of per-dex perp meta payloads matching meta response shapes.
+- Market websocket subscriptions send method + subscription payloads with channel type and optional coin, while messages decode from channel/data fields.
+- Account websocket streams send an auth message with user/signature/timestamp; orderUpdates subscriptions omit the user field while other account channels include it.
+- Resilient websocket connections resend auth and subscriptions after reconnects, using heartbeat pings with exponential backoff between attempts.
+- Example binaries accept HYPERLIQUID_HTTP_URL/HYPERLIQUID_WS_URL overrides and include mock-backed smoke tests for REST and websocket flows.
+- Demo web console serves static assets via axum and uses fixtures for mock responses while live mode calls InfoClient and forwards market websocket data over SSE.

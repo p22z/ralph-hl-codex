@@ -1,0 +1,26 @@
+{
+  "tokens": [
+    {
+      "name": "USDC",
+      "tokenId": 0,
+      "szDecimals": 6,
+      "weiDecimals": 6,
+      "isCanonical": true
+    },
+    {
+      "name": "HYPE",
+      "tokenId": 1,
+      "szDecimals": 2,
+      "weiDecimals": 18,
+      "isCanonical": false
+    }
+  ],
+  "universe": [
+    {
+      "name": "USDC/HYPE",
+      "tokens": [0, 1],
+      "index": 0,
+      "isCanonical": true
+    }
+  ]
+}

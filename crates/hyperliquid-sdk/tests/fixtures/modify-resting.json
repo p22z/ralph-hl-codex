@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "response": {
+    "type": "modify",
+    "data": {
+      "statuses": [
+        {
+          "resting": {
+            "oid": 789
+          }
+        }
+      ]
+    }
+  }
+}
